@@ -14,6 +14,8 @@ void radio_task(void *argument)
     TaskHandle_t uartTask = (TaskHandle_t)argument;
     bool board_ready = false;
     vTaskDelay(pdMS_TO_TICKS(110));
+    while (!bench_network_ready())
+        vTaskDelay(pdMS_TO_TICKS(1));
     latency_start();
     for (;;) {
         if (!board_ready)

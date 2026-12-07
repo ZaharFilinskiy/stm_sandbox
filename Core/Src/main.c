@@ -74,6 +74,8 @@ static volatile uint32_t rxFaultGeneration;
 static uint32_t txErrors;
 static volatile uint32_t networkPolls, networkReady;
 
+bool bench_network_ready(void) { return networkReady != 0; }
+
 /**
  * @brief  The application entry point.
  * @retval int
