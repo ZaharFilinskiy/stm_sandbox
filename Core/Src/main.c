@@ -12,6 +12,7 @@
  *************************************************************************/
 
 #include "main.h"
+#include "nrf_radio.h"
 #include "app_cli.h"
 #include "camera_stream.h"
 #include "settings.h"
@@ -129,8 +130,10 @@ int main(void)
     /* Same priority: preemptive time slicing keeps both tasks progressing.
      * Only lwipProc owns the NO_SYS lwIP stack and Ethernet driver.
      * USART RX is armed inside uartProc after the scheduler has started. */
-    if (xTaskCreate(lwipProc, "lwip", 1536, NULL, 1, NULL) != pdPASS ||
-        xTaskCreate(uartProc, "cli", 1024, NULL, 1, NULL) != pdPASS)
+    TaskHandle_t uartTask;
+    if (xTaskCreate(uartProc, "cli", 1024, NULL, 1, &uartTask) != pdPASS ||
+        xTaskCreate(lwipProc, "lwip", 1536, NULL, 1, NULL) != pdPASS ||
+        xTaskCreate(radio_task, "radio", 768, uartTask, 1, NULL) != pdPASS)
         Error_Handler();
 
     vTaskStartScheduler();
@@ -755,6 +758,9 @@ static void uartProc(void *pvParameters)
             app_cli_input_lost();
         else if (received == pdPASS)
             app_cli_rx((char)ch);
+
+        if (ulTaskNotifyTake(pdFALSE, 0) != 0)
+            app_cli_radio_message();
 
         app_cli_poll();
     }

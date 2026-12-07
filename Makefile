@@ -96,10 +96,11 @@ Core/phy/lan8742.c
 # Core/ssd1306/ssd1306_fonts.c \
 # Core/ssd1306/ssd1306_tests.c	
 C_SOURCES += $(LIB_SOURCES)
+C_SOURCES += Core/Src/radio_task.c
 C_SOURCES += Core/Src/camera_stream.c Core/Src/app_cli.c Core/Src/settings.c Core/Src/settings_flash.c Core/Src/flash_access.c
 
 # Keep in sync with HAL_*_MODULE_ENABLED in Core/Inc/stm32h7xx_hal_conf.h.
-ENABLED_MODULES := dcmi eth iwdg rtc tim uart gpio dma mdma rcc flash exti pwr i2c cortex hsem
+ENABLED_MODULES := spi dcmi eth iwdg rtc tim uart gpio dma mdma rcc flash exti pwr i2c cortex hsem
 
 # 3. Формируем список драйверов (фильтруем дубликаты через sort)
 HAL_DRIVER_DIR := Drivers/STM32H7xx_HAL_Driver/Src
@@ -126,12 +127,18 @@ OBJECTS := \
 $(C_SOURCES:%.c=$(BUILD)/%.o) \
 $(ASM_SOURCES:%.S=$(BUILD)/%.o)
 
+OBJECTS += $(BUILD)/Core/Src/nrf_radio.o
+
 # ===================== Rules =======================
 all: $(BUILD)/$(PROJECT).elf $(BUILD)/$(PROJECT).bin $(BUILD)/$(PROJECT).hex size
 
 $(BUILD)/%.o: %.c
 	@$(call MKDIR_P,$(dir $@))
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD)/Core/Src/nrf_radio.o: Core/Src/nrf_radio.cpp
+	@$(call MKDIR_P,$(dir $@))
+	arm-none-eabi-g++ $(filter-out -std=gnu11,$(CFLAGS)) -std=gnu++14 $(INCLUDES) -I../rf24/RF24 -c $< -o $@
 
 $(BUILD)/%.o: %.S
 	@$(call MKDIR_P,$(dir $@))

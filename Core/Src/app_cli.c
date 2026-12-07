@@ -301,6 +301,16 @@ void app_cli_init(void)
     embedded_cli_prompt(&cli);
 }
 
+void app_cli_radio_message(void)
+{
+    print("\r\nhelloy world\r\n");
+    if (!discard_line) {
+        embedded_cli_prompt(&cli);
+        for (unsigned i = 0; i < cli.len; ++i)
+            app_cli_putchar(cli.buffer[i]);
+    }
+}
+
 /**
  * @brief Отбрасывает повреждённую строку до следующего Enter.
  *

@@ -17,6 +17,7 @@ typedef struct
 void app_get_stats(AppStats *stats);
 void app_cli_init(void);
 void app_cli_poll(void);
+void app_cli_radio_message(void);
 void app_cli_rx(char ch);
 void app_cli_input_lost(void);
 /* Implemented by main.c; called only by the CLI task. */
