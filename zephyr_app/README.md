@@ -12,15 +12,19 @@
 export ZEPHYR_BASE=/tmp/lat-kernel
 export ZEPHYR_TOOLCHAIN_VARIANT=cross-compile
 export CROSS_COMPILE=/usr/bin/arm-none-eabi-
-mods="$(realpath '../zephyr os/modules/hal')"
+mods=/tmp/lat-zws/modules/hal
 cmake -GNinja -S zephyr_app -B build/zephyr \
   -DBOARD=nucleo_h755zi_q/stm32h755xx/m7 \
-  "-DZEPHYR_MODULES=$mods/cmsis;$mods/cmsis_6;$mods/stm32"
+  "-DZEPHYR_MODULES=$mods/cmsis;$mods/cmsis_6;/tmp/lat-hal-stm32"
 cmake --build build/zephyr
 ```
 
 При восстановлении окружения создайте дерево без пробелов командой
 `git -C '../zephyr os/zephyr' worktree add --detach /tmp/lat-kernel 669baaaa0`.
+Также создайте ссылку на рабочее пространство для путей CMSIS командой
+`ln -s "$(realpath '../zephyr os')" /tmp/lat-zws`. Для HAL нужен отдельный checkout без пробелов:
+`git -C '../zephyr os/modules/hal/stm32' worktree add --detach /tmp/lat-hal-stm32 ba344b95636b154092d139b9ce4640c629c3c05a`.
+Используйте уже существующие пути, если эти деревья подготовлены.
 ELF находится в build/zephyr/zephyr/zephyr.elf. Перед прошивкой проверьте, что начало векторов находится в 0x08020000.
 
 ## Измерение
