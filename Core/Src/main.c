@@ -22,9 +22,9 @@
 #include "ether.h"
 #include "tftp_serv.h"
 #include "lwi.h"
-#include "FreeRTOS.h"
-#include "task.h"
-#include "queue.h"
+
+
+
 
 ETH_HandleTypeDef heth;
 
@@ -62,13 +62,14 @@ static void MX_UART_Init(void);
 
 static void MX_I2C_INIT(void);
 
-static void lwipProc(void *pvParameters);
+static void network_init(void);
 
-static void uartProc(void *pvParameters);
+static void uart_poll(void);
 
 #define UART_RX_QUEUE_SIZE 256U
 static uint8_t rxByte;
-static QueueHandle_t uartRxQueue;
+static uint8_t uart_ring[UART_RX_QUEUE_SIZE];
+static volatile uint32_t uart_head, uart_tail;
 static volatile uint32_t rxBytes, rxDropped, uartErrors, rxRestartErrors;
 static volatile uint32_t rxFaultGeneration;
 static uint32_t txErrors;
@@ -114,13 +115,6 @@ int main(void)
     if (!flash_access_init())
         Error_Handler();
 
-    uartRxQueue = xQueueCreate(UART_RX_QUEUE_SIZE, sizeof(uint8_t));
-
-    if (uartRxQueue == NULL)
-        Error_Handler();
-
-    vQueueAddToRegistry(uartRxQueue, "uart-rx");
-
     HAL_NVIC_SetPriority(TIM2_IRQn, 5, 0);
 
     HAL_NVIC_EnableIRQ(TIM2_IRQn);
@@ -128,18 +122,29 @@ int main(void)
     if (HAL_TIM_Base_Start_IT(&htim2) != HAL_OK)
         Error_Handler();
 
-    /* Same priority: preemptive time slicing keeps both tasks progressing.
-     * Only lwipProc owns the NO_SYS lwIP stack and Ethernet driver.
-     * USART RX is armed inside uartProc after the scheduler has started. */
-    TaskHandle_t uartTask;
-    if (xTaskCreate(uartProc, "cli", 1024, NULL, 1, &uartTask) != pdPASS ||
-        xTaskCreate(lwipProc, "lwip", 1536, NULL, 1, NULL) != pdPASS ||
-        xTaskCreate(radio_task, "radio", 768, uartTask, 1, NULL) != pdPASS)
+    app_cli_init();
+    if (HAL_UART_Receive_IT(&huart, &rxByte, 1) != HAL_OK)
         Error_Handler();
+    network_init();
+    HAL_Delay(110);
+    if (!radio_board_init() || !radio_init())
+        Error_Handler();
+    latency_start();
+    for (;;) {
+        if (latency_poll()) {
+            static const uint8_t message[] = "helloy world";
+            bool sent = radio_transmit(message, sizeof(message) - 1);
+            latency_finish(sent);
+            if (sent)
+                app_cli_radio_message();
+        }
+        MX_LWIP_Process();
+        camera_stream_poll();
+        ++networkPolls;
+        latency_load();
+        uart_poll();
+    }
 
-    vTaskStartScheduler();
-
-    Error_Handler();
 }
 
 /**
@@ -240,16 +245,21 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *uart)
     if (uart->Instance != USART3)
         return;
 
-    BaseType_t woken = pdFALSE;
+
 
     ++rxBytes;
 
     /* Queue copies the byte before the receive buffer is reused by HAL. */
-    if (xQueueSendFromISR(uartRxQueue, &rxByte, &woken) != pdPASS)
+    if (uart_head - uart_tail >= UART_RX_QUEUE_SIZE)
     {
         ++rxDropped;
 
         ++rxFaultGeneration;
+    }
+
+    else {
+        uart_ring[uart_head % UART_RX_QUEUE_SIZE] = rxByte;
+        ++uart_head;
     }
 
     if (HAL_UART_Receive_IT(uart, &rxByte, 1) != HAL_OK)
@@ -259,7 +269,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *uart)
         ++rxFaultGeneration;
     }
 
-    portYIELD_FROM_ISR(woken);
+
 }
 
 /**
@@ -301,7 +311,8 @@ void app_cli_putchar(char ch)
  */
 void app_get_stats(AppStats *stats)
 {
-    taskENTER_CRITICAL();
+    uint32_t saved = __get_PRIMASK();
+    __disable_irq();
 
     stats->rx_bytes = rxBytes;
 
@@ -317,9 +328,9 @@ void app_get_stats(AppStats *stats)
 
     stats->network_ready = networkReady;
 
-    taskEXIT_CRITICAL();
+    __set_PRIMASK(saved);
 
-    stats->queue_used = uxQueueMessagesWaiting(uartRxQueue);
+    stats->queue_used = uart_head - uart_tail;
 
     stats->queue_capacity = UART_RX_QUEUE_SIZE;
 }
@@ -681,9 +692,8 @@ void MX_ETH_Init(void)
  * NO_SYS=1 запрещает параллельный доступ к raw API из CLI.
  * Периодический poll завершает захват и публикует диагностику.
  */
-static void lwipProc(void *pvParameters)
+static void network_init(void)
 {
-    (void)pvParameters;
 
     MX_ETH_Init();
 
@@ -695,112 +705,25 @@ static void lwipProc(void *pvParameters)
 
     networkReady = 1;
 
-    for (;;)
-    {
-        /* MX_LWIP_Process already calls sys_check_timeouts. */
-        MX_LWIP_Process();
+}
 
-        camera_stream_poll();
-
-        ++networkPolls;
-        latency_load();
-
-        vTaskDelay(pdMS_TO_TICKS(1));
+static void uart_poll(void)
+{
+    static uint32_t seen_fault;
+    if (huart.RxState == HAL_UART_STATE_READY)
+        HAL_UART_Receive_IT(&huart, &rxByte, 1);
+    if (seen_fault != rxFaultGeneration) {
+        seen_fault = rxFaultGeneration;
+        uart_tail = uart_head;
+        app_cli_input_lost();
+    } else if (uart_tail != uart_head) {
+        uint8_t ch = uart_ring[uart_tail % UART_RX_QUEUE_SIZE];
+        ++uart_tail;
+        app_cli_rx((char)ch);
     }
+    app_cli_poll();
 }
 
-/**
- * @brief Получает RX из очереди и обслуживает команды/диагностику CLI.
- *
- * @param pvParameters Не используется.
- * Потерянные байты отбрасывают текущую строку; app_cli_poll печатает watch.
- */
-static void uartProc(void *pvParameters)
-{
-    (void)pvParameters;
-
-    uint8_t ch;
-
-    uint32_t seenFault = 0;
-
-    app_cli_init();
-
-    if (HAL_UART_Receive_IT(&huart, &rxByte, 1) != HAL_OK)
-        Error_Handler();
-
-    for (;;)
-    {
-        BaseType_t received = xQueueReceive(uartRxQueue, &ch, pdMS_TO_TICKS(100));
-
-        bool lost;
-
-        /* Serialize task-side rearming with the UART interrupt. */
-        taskENTER_CRITICAL();
-
-        if (huart.RxState == HAL_UART_STATE_READY &&
-            HAL_UART_Receive_IT(&huart, &rxByte, 1) != HAL_OK)
-        {
-            ++rxRestartErrors;
-
-            ++rxFaultGeneration;
-        }
-
-        lost = seenFault != rxFaultGeneration;
-
-        if (lost)
-        {
-            seenFault = rxFaultGeneration;
-
-            xQueueReset(uartRxQueue);
-        }
-
-        taskEXIT_CRITICAL();
-
-        if (lost)
-            app_cli_input_lost();
-        else if (received == pdPASS)
-            app_cli_rx((char)ch);
-
-        if (ulTaskNotifyTake(pdFALSE, 0) != 0)
-            app_cli_radio_message();
-
-        app_cli_poll();
-    }
-}
-
-/**
- * @brief Останавливает приложение при отказе выделения памяти FreeRTOS.
- *
- * Обязательный hook конфигурации проекта; передаёт управление Error_Handler.
- */
-void vApplicationMallocFailedHook(void)
-{
-    Error_Handler();
-}
-
-/**
- * @brief Останавливает приложение при обнаруженном переполнении стека задачи.
- *
- * Имя задачи доступно отладчику; аварийная печать в IRQ здесь не выполняется.
- */
-void vApplicationStackOverflowHook(TaskHandle_t task, char *name)
-{
-    (void)task;
-
-    (void)name;
-
-    Error_Handler();
-}
-
-/**
- * @brief  This function is executed in case of error occurrence.
- * @retval None
- */
-/**
- * @brief Отключает прерывания и останавливает выполнение при фатальном отказе.
- *
- * Обычные ошибки камеры обрабатываются отдельно и возвращаются клиенту.
- */
 void Error_Handler(void)
 {
     /* USER CODE BEGIN Error_Handler_Debug */

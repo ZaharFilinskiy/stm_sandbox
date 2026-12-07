@@ -12,8 +12,8 @@
 #include "lwip/udp.h"
 #include "lwip/pbuf.h"
 #include <string.h>
-#include "FreeRTOS.h"
-#include "task.h"
+
+
 
 #define WIDTH 320U
 #define HEIGHT 240U
@@ -98,11 +98,12 @@ static void publish_diagnostics(void)
 
     diagnostic.pwdn = (GPIOD->ODR >> 5) & 1U;
 
-    taskENTER_CRITICAL();
+    uint32_t saved = __get_PRIMASK();
+    __disable_irq();
 
     published = diagnostic;
 
-    taskEXIT_CRITICAL();
+    __set_PRIMASK(saved);
 }
 
 /**
@@ -113,11 +114,12 @@ static void publish_diagnostics(void)
  */
 void camera_get_diagnostics(CameraDiagnostics *out)
 {
-    taskENTER_CRITICAL();
+    uint32_t saved = __get_PRIMASK();
+    __disable_irq();
 
     *out = published;
 
-    taskEXIT_CRITICAL();
+    __set_PRIMASK(saved);
 }
 
 /* Retain pre-stop registers, since HAL stop changes the peripheral state. */

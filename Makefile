@@ -76,7 +76,7 @@ INCLUDES := \
 
 # Native GNU make traversal: Windows find.exe is not the POSIX find tool.
 rwildcard = $(foreach d,$(wildcard $1*),$(call rwildcard,$d/,$2) $(filter $(subst *,%,$2),$d))
-LIB_DIRS := Core/ssd1306 Core/lwip Core/embedcli Core/FreeRtos
+LIB_DIRS := Core/ssd1306 Core/lwip Core/embedcli
 LIB_SOURCES := $(foreach d,$(LIB_DIRS),$(call rwildcard,$d/,*.c))
 LIB_HEADERS := $(foreach d,$(LIB_DIRS),$(call rwildcard,$d/,*.h))
 INCLUDES += $(addprefix -I,$(sort $(dir $(LIB_HEADERS))))
@@ -96,7 +96,7 @@ Core/phy/lan8742.c
 # Core/ssd1306/ssd1306_fonts.c \
 # Core/ssd1306/ssd1306_tests.c	
 C_SOURCES += $(LIB_SOURCES)
-C_SOURCES += Core/Src/radio_task.c Core/Src/latency.c
+C_SOURCES += Core/Src/latency.c
 C_SOURCES += Core/Src/camera_stream.c Core/Src/app_cli.c Core/Src/settings.c Core/Src/settings_flash.c Core/Src/flash_access.c
 
 # Keep in sync with HAL_*_MODULE_ENABLED in Core/Inc/stm32h7xx_hal_conf.h.

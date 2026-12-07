@@ -10,8 +10,8 @@
 #include "settings.h"
 #include "embedded_cli.h"
 #include "stm32h7xx_hal.h"
-#include "FreeRTOS.h"
-#include "task.h"
+
+
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -78,27 +78,7 @@ static void status(void)
 {
     AppStats s;
 
-    TaskStatus_t tasks[8];
-
     app_get_stats(&s);
-
-    print("uptime=%lu ms, cpu=%lu Hz, tasks=%lu\r\n", (unsigned long)HAL_GetTick(),
-          (unsigned long)SystemCoreClock, (unsigned long)uxTaskGetNumberOfTasks());
-
-    print("RTOS heap: total=%lu, free=%lu, min-free=%lu bytes\r\n",
-          (unsigned long)configTOTAL_HEAP_SIZE, (unsigned long)xPortGetFreeHeapSize(),
-          (unsigned long)xPortGetMinimumEverFreeHeapSize());
-
-    UBaseType_t count = uxTaskGetSystemState(tasks, 8, NULL);
-
-    for (UBaseType_t i = 0; i < count; ++i)
-        print("task=%s state=%u priority=%lu stack-min-free=%lu bytes\r\n", tasks[i].pcTaskName,
-              (unsigned)tasks[i].eCurrentState, (unsigned long)tasks[i].uxCurrentPriority,
-              (unsigned long)(tasks[i].usStackHighWaterMark * sizeof(StackType_t)));
-
-    if (!count)
-        print("Task snapshot unavailable (capacity=8).\r\n");
-
     print("UART RX=%lu dropped=%lu errors=%lu rearm-errors=%lu TX-errors=%lu queue=%lu/%lu\r\n",
           (unsigned long)s.rx_bytes, (unsigned long)s.rx_dropped, (unsigned long)s.uart_errors,
           (unsigned long)s.rx_restart_errors, (unsigned long)s.tx_errors,
