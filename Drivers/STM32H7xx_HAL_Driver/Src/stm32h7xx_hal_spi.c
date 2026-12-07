@@ -1388,6 +1388,8 @@ HAL_StatusTypeDef HAL_SPI_TransmitReceive(SPI_HandleTypeDef *hspi, const uint8_t
   if (hspi->Init.Mode == SPI_MODE_MASTER)
   {
     /* Master transfer start */
+    extern void latency_spi_start(void);
+    latency_spi_start();
     SET_BIT(hspi->Instance->CR1, SPI_CR1_CSTART);
   }
 

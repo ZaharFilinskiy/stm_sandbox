@@ -13,6 +13,7 @@
 
 #include "main.h"
 #include "nrf_radio.h"
+#include "latency.h"
 #include "app_cli.h"
 #include "camera_stream.h"
 #include "settings.h"
@@ -702,6 +703,7 @@ static void lwipProc(void *pvParameters)
         camera_stream_poll();
 
         ++networkPolls;
+        latency_load();
 
         vTaskDelay(pdMS_TO_TICKS(1));
     }
