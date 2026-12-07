@@ -168,3 +168,8 @@ release:
 .PHONY: all clean size debug release
 
 -include $(OBJECTS:.o=.d)
+
+# Compile the existing board services with the project's HAL and lwIP configuration.
+BOARD_OBJECTS := $(filter-out $(BUILD)/Core/Startup/% $(BUILD)/Common/% $(BUILD)/Core/Src/stm32h7xx_it.o $(BUILD)/Core/Src/syscalls.o $(BUILD)/Core/Src/sysmem.o,$(OBJECTS))
+$(BUILD)/libboard.a: $(BOARD_OBJECTS)
+	arm-none-eabi-ar rcs $@ $^

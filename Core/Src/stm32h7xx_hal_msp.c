@@ -295,3 +295,8 @@ void HAL_ETH_MspInit(ETH_HandleTypeDef *heth)
     Error_Handler();
   }
 }
+/* Pull the board's strong HAL callbacks into the Zephyr image. */
+void bench_msp_init(void)
+{
+    HAL_MspInit();
+}

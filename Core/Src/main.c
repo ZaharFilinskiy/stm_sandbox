@@ -42,10 +42,10 @@ I2C_HandleTypeDef i2c1;
 
 uint8_t mac[6] = {0x00, 0x12, 0x6D, 0x00, 0x01, 0x02};
 
-ETH_DMADescTypeDef TX_DESC[ETH_TX_DESC_CNT] __attribute__((section(".TxDecripSection")))
+ETH_DMADescTypeDef TX_DESC[ETH_TX_DESC_CNT]
 __attribute__((aligned(32)));
 
-ETH_DMADescTypeDef RX_DESC[ETH_RX_DESC_CNT] __attribute__((section(".RxDecripSection")))
+ETH_DMADescTypeDef RX_DESC[ETH_RX_DESC_CNT]
 __attribute__((aligned(32)));
 
 void SystemClock_Config(void);
@@ -85,21 +85,11 @@ static volatile uint32_t networkPolls, networkReady;
  * VTOR устанавливается на вектор приложения после пользовательского bootloader.
  * Функция не возвращается: управление передаётся scheduler.
  */
-int main(void)
+void bench_msp_init(void);
+
+void bench_board_init(void)
 {
-    /* Works both after the custom bootloader and direct debugger launch. */
-    extern const uint32_t g_pfnVectors[];
-
-    SCB->VTOR = (uint32_t)g_pfnVectors;
-
-    __DSB();
-
-    __ISB();
-
-    HAL_Init();
-
-    SystemClock_Config();
-
+    bench_msp_init();
     MX_GPIO_Init();
 
     MX_TIM2_Init();
@@ -125,25 +115,24 @@ int main(void)
     app_cli_init();
     if (HAL_UART_Receive_IT(&huart, &rxByte, 1) != HAL_OK)
         Error_Handler();
+}
+
+void bench_network_init(void)
+{
     network_init();
-    HAL_Delay(110);
-    if (!radio_board_init() || !radio_init())
-        Error_Handler();
-    latency_start();
-    for (;;) {
-        if (latency_poll()) {
-            static const uint8_t message[] = "helloy world";
-            bool sent = radio_transmit(message, sizeof(message) - 1);
-            latency_finish(sent);
-            if (sent)
-                app_cli_radio_message();
-        }
-        MX_LWIP_Process();
-        camera_stream_poll();
-        ++networkPolls;
-        latency_load();
-        uart_poll();
-    }
+}
+
+void bench_network_step(void)
+{
+    MX_LWIP_Process();
+    camera_stream_poll();
+    ++networkPolls;
+    latency_load();
+}
+
+void bench_uart_step(void)
+{
+    uart_poll();
 
 }
 
