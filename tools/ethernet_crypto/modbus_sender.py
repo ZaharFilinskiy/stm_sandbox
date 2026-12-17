@@ -118,7 +118,7 @@ def run(sock, a, output):
 
     try:
         while pending or a.count is None or sent < a.count:
-            now = time.monotonic()
+            now = time.perf_counter()
             if pending and now >= next(iter(pending.values()))[0] + a.timeout:
                 for tid, (when, _) in list(pending.items()):
                     if now >= when + a.timeout:
@@ -140,7 +140,7 @@ def run(sock, a, output):
             if room and (manual or next_send is None or now >= next_send):
                 tid = sent + 1
                 frame = request(tid, a.unit, a.address, a.quantity)
-                when = time.monotonic()
+                when = time.perf_counter()
                 sock.sendall(frame)
                 if start is None:
                     start = when
@@ -152,10 +152,18 @@ def run(sock, a, output):
             deadline = next(iter(pending.values()))[0] + a.timeout if pending else next_send
             if room:
                 deadline = min(deadline, next_send)
-            if not select.select([sock], [], [], max(0.0, deadline - time.monotonic()))[0]:
+            # Avoid coarse Windows select timeouts while no reply is pending.
+            if sys.platform == "win32" and not pending:
+                remain = deadline - time.perf_counter()
+                if remain > 0.025:
+                    time.sleep(remain - 0.020)
+                while time.perf_counter() < deadline:
+                    pass
+                continue
+            if not select.select([sock], [], [], max(0.0, deadline - time.perf_counter()))[0]:
                 continue
             chunk = sock.recv(4096)
-            now = time.monotonic()
+            now = time.perf_counter()
             if not chunk:
                 raise ConnectionError("Плата закрыла TCP-соединение")
             buf.extend(chunk)
@@ -182,7 +190,7 @@ def run(sock, a, output):
         print(f"Ошибка сеанса — {exc}", file=sys.stderr)
         code = 1
     finally:
-        end = time.monotonic()
+        end = time.perf_counter()
         for tid in list(pending):
             finish(tid, "cancelled" if code == 130 else reason, end)
         print(f"Запросов отправлено {sent}, корректных ответов {len(samples)}, "
