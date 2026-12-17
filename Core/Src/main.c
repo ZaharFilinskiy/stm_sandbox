@@ -14,6 +14,9 @@
 #include "main.h"
 #include "nrf_radio.h"
 #include "latency.h"
+#ifdef ETHERNET_CRYPTO
+#include "bridge.h"
+#endif
 #include "app_cli.h"
 #include "camera_stream.h"
 #include "settings.h"
@@ -127,7 +130,9 @@ void bench_network_step(void)
     MX_LWIP_Process();
     camera_stream_poll();
     ++networkPolls;
+#ifndef ETHERNET_CRYPTO
     latency_load();
+#endif
 }
 
 void bench_uart_step(void)
@@ -692,6 +697,10 @@ static void network_init(void)
 
     camera_stream_init();
 
+#ifdef ETHERNET_CRYPTO
+    ec_stats.maccr=ETH->MACCR;
+    ec_stats.listener=modbus_start();
+#endif
     networkReady = 1;
 
 }

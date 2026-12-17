@@ -6,6 +6,9 @@
  */
 
 #include "app_cli.h"
+#ifdef ETHERNET_CRYPTO
+#include "bridge.h"
+#endif
 #include "camera_stream.h"
 #include "settings.h"
 #include "embedded_cli.h"
@@ -202,6 +205,18 @@ static void command(int argc, char **argv)
         print("settings set <name|ip|mask|gateway> <value>\r\nChanges: RAM -> save -> reboot. "
               "Gateway 0.0.0.0 disables routing.\r\n");
     }
+#ifdef ETHERNET_CRYPTO
+    else if (argc == 1 && !strcmp(argv[0], "crypto"))
+    {
+        struct counts c = ec_stats;
+        print("MB port=%u listen=%lu ADU=%lu malformed=%lu RX=%lu large=%lu vlan=%lu fragIP=%lu invalid=%lu drop=%lu peak=%lu\r\n",
+              (unsigned)MB_PORT,c.listener,c.adu,c.bad_mbap,c.selected,c.large,c.vlan,
+              c.fragment,c.invalid,c.overflow,c.peak);
+        print("RF armed=%lu noKey=%lu AEADerr=%lu TX=%lu failed=%lu packets=%lu timeout=%lu pending=%lu\r\n",
+              c.armed,c.no_key,c.aead_error,c.ok,c.failed,c.packets,c.timeouts,
+              c.selected-c.overflow-c.done);
+    }
+#endif
     else if (argc == 1 && !strcmp(argv[0], "status"))
     {
         status();
