@@ -1,6 +1,13 @@
 # ===================== Project =====================
 PROJECT := stm32h755_cm7
+CONFIG ?= latency
 BUILD   := build
+ifeq ($(CONFIG),ethernet_crypto)
+MB_PORT ?= 502
+CAPTURE ?= 0
+CCM ?= 0
+BUILD := build/ethernet_crypto$(if $(filter 1,$(CAPTURE)),-debug)$(if $(filter 1,$(CCM)),-ccm)$(if $(filter-out 502,$(MB_PORT)),-$(MB_PORT))$(if $(filter 1,$(SV)),-sv)
+endif
 BUILD_TYPE ?= release
 
 # ===================== Toolchain ===================
@@ -96,7 +103,12 @@ Core/phy/lan8742.c
 # Core/ssd1306/ssd1306_fonts.c \
 # Core/ssd1306/ssd1306_tests.c	
 C_SOURCES += $(LIB_SOURCES)
+ifeq ($(CONFIG),ethernet_crypto)
+EC_DIR := ../stm_sandbox/Core/crypto
+CFLAGS += -DETHERNET_CRYPTO -DEC_LOOP -DMB_PORT=$(MB_PORT) -I$(EC_DIR)
+else
 C_SOURCES += Core/Src/latency.c
+endif
 C_SOURCES += Core/Src/camera_stream.c Core/Src/app_cli.c Core/Src/settings.c Core/Src/settings_flash.c Core/Src/flash_access.c
 
 # Keep in sync with HAL_*_MODULE_ENABLED in Core/Inc/stm32h7xx_hal_conf.h.
@@ -128,6 +140,22 @@ $(C_SOURCES:%.c=$(BUILD)/%.o) \
 $(ASM_SOURCES:%.S=$(BUILD)/%.o)
 
 OBJECTS += $(BUILD)/Core/Src/nrf_radio.o
+
+ifeq ($(CONFIG),ethernet_crypto)
+OBJECTS += $(addprefix $(BUILD)/,bridge.o protocol.o modbus.o)
+vpath %.c $(EC_DIR)
+ifeq ($(CCM),1)
+CRYPTO_SRC := ../crypto_lib/cifra/cifra/src
+CFLAGS += -DCCM_BENCH -I$(CRYPTO_SRC)/ext
+OBJECTS += $(addprefix $(BUILD)/,aes.o ccm.o cbcmac.o modes.o blockwise.o gf128.o)
+else
+CRYPTO_SRC := ../crypto_lib/lightweight-crypto/lightweight-crypto/src/individual/ASCON
+OBJECTS += $(addprefix $(BUILD)/,ascon128.o internal-ascon.o internal-ascon-arm-cm3.o aead-common.o)
+endif
+INCLUDES += -I$(CRYPTO_SRC)
+vpath %.c $(CRYPTO_SRC)
+vpath %.S $(CRYPTO_SRC)
+endif
 
 # ===================== Rules =======================
 all: $(BUILD)/$(PROJECT).elf $(BUILD)/$(PROJECT).bin $(BUILD)/$(PROJECT).hex size

@@ -14,6 +14,9 @@
 #include "main.h"
 #include "nrf_radio.h"
 #include "latency.h"
+#ifdef ETHERNET_CRYPTO
+#include "bridge.h"
+#endif
 #include "app_cli.h"
 #include "camera_stream.h"
 #include "settings.h"
@@ -125,10 +128,23 @@ int main(void)
     app_cli_init();
     if (HAL_UART_Receive_IT(&huart, &rxByte, 1) != HAL_OK)
         Error_Handler();
+#ifdef ETHERNET_CRYPTO
+    if (!bridge_init_checked()) Error_Handler();
+#endif
     network_init();
     HAL_Delay(110);
     if (!radio_board_init() || !radio_init())
         Error_Handler();
+#ifdef ETHERNET_CRYPTO
+    ec_radio_ready();
+    for (;;) {
+        MX_LWIP_Process();
+        camera_stream_poll();
+        ++networkPolls;
+        ec_consume();
+        uart_poll();
+    }
+#else
     latency_start();
     for (;;) {
         if (latency_poll()) {
@@ -144,6 +160,7 @@ int main(void)
         latency_load();
         uart_poll();
     }
+#endif
 
 }
 
@@ -703,6 +720,10 @@ static void network_init(void)
 
     camera_stream_init();
 
+#ifdef ETHERNET_CRYPTO
+    ec_stats.maccr=ETH->MACCR;
+    ec_stats.listener=modbus_start();
+#endif
     networkReady = 1;
 
 }

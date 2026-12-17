@@ -1,4 +1,7 @@
 #include "nrf_radio.h"
+#ifdef ETHERNET_CRYPTO
+#include "bridge.h"
+#endif
 #include "stm32h7xx_hal.h"
 #include "nRF24L01.h"
 #include <string.h>
@@ -50,6 +53,9 @@ static bool command(uint8_t op, const uint8_t *payload = nullptr,
     HAL_GPIO_WritePin(GPIOE, csn, GPIO_PIN_SET);
     if (reply)
         *reply = rx[1];
+#ifdef ETHERNET_CRYPTO
+    if (result == HAL_TIMEOUT) ++ec_stats.timeouts;
+#endif
     return result == HAL_OK && !(rx[0] & 0x80);
 }
 
@@ -69,15 +75,37 @@ bool radio_init(void)
         !command(FLUSH_TX) || !reg(STATUS, 0x70) || !reg(CONFIG, 0x0e))
         return false;
     HAL_Delay(5);
+#ifdef ETHERNET_CRYPTO
+    auto verify = [](uint8_t addr, uint8_t expected, volatile uint32_t &dest) {
+        uint8_t v;
+        if (!command(R_REGISTER | addr, nullptr, 1, &v)) return false;
+        dest = v;
+        return v == expected;
+    };
+    ec_stats.rf_channel = channel;
+    if (!reg(RX_PW_P0,32) ||
+        !verify(CONFIG,14,ec_stats.rf_config) || !verify(EN_AA,0,ec_stats.rf_autoack) ||
+        !verify(DYNPD,0,ec_stats.rf_dynamic) || !verify(FEATURE,0,ec_stats.rf_feature) ||
+        !verify(RF_SETUP,2,ec_stats.rf_setup) || !verify(RX_PW_P0,32,ec_stats.rf_width) ||
+        !verify(SETUP_AW,3,ec_stats.rf_aw)) return false;
+#endif
     return true;
 }
 
 bool radio_transmit(const uint8_t *data, uint8_t length)
 {
+#ifdef ETHERNET_CRYPTO
+    if (length != 32) return false;
+#endif
     if (!data || !length || !command(W_TX_PAYLOAD, data, length))
         return false;
     HAL_GPIO_WritePin(GPIOE, ce, GPIO_PIN_SET);
+#ifdef ETHERNET_CRYPTO
+    uint32_t pulse = TIM5->CNT;
+    while (TIM5->CNT - pulse < 1024u) {} // 16 us at 64 MHz
+#else
     HAL_Delay(1);
+#endif
     HAL_GPIO_WritePin(GPIOE, ce, GPIO_PIN_RESET);
     uint32_t start = HAL_GetTick();
     do {
@@ -87,5 +115,18 @@ bool radio_transmit(const uint8_t *data, uint8_t length)
         if (status & (1U << TX_DS))
             return reg(STATUS, 1U << TX_DS);
     } while (HAL_GetTick() - start < 10);
+#ifdef ETHERNET_CRYPTO
+    ++ec_stats.timeouts;
+#endif
     return false;
 }
+
+#ifdef ETHERNET_CRYPTO
+void radio_off(void)
+{
+    HAL_GPIO_WritePin(GPIOE, ce, GPIO_PIN_RESET);
+    command(FLUSH_TX);
+    reg(STATUS, 0x70);
+    reg(CONFIG, 0x0c);
+}
+#endif
