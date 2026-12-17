@@ -1,0 +1,2 @@
+series,n,median_us,p95_us,max_us,over_1ms,mean_period_ms,missing_link
+pc0,4000,663.5,4680,27055,1991,10.3322,0

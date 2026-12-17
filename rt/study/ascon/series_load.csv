@@ -1,0 +1,41 @@
+series,task,scheduled_us,percent
+pc1,xemacif_i,672,0.0034
+pc1,tcpip_thr,632282,3.2424
+pc1,echod,761,0.0039
+pc1,AEAD,1032,0.0053
+pc1,IDLE,18859496,96.7135
+pc1,Tmr Svc,775,0.004
+pc1,NW_THRD,71,0.0004
+pc1,link_dete,5291,0.0271
+pc2,xemacif_i,1699,0.0172
+pc2,tcpip_thr,362378,3.6599
+pc2,echod,1928,0.0195
+pc2,AEAD,2493,0.0252
+pc2,IDLE,9529800,96.2469
+pc2,Tmr Svc,427,0.0043
+pc2,NW_THRD,39,0.0004
+pc2,link_dete,2644,0.0267
+pc3,xemacif_i,1388,0.0278
+pc3,tcpip_thr,181889,3.6487
+pc3,echod,1893,0.038
+pc3,AEAD,2454,0.0492
+pc3,IDLE,4795856,96.2049
+pc3,Tmr Svc,222,0.0045
+pc3,NW_THRD,21,0.0004
+pc3,link_dete,1320,0.0265
+pc4,xemacif_i,943,0.0476
+pc4,tcpip_thr,1098,0.0554
+pc4,echod,1906,0.0962
+pc4,AEAD,2427,0.1225
+pc4,IDLE,1974520,99.6466
+pc4,Tmr Svc,92,0.0046
+pc4,NW_THRD,8,0.0004
+pc4,link_dete,529,0.0267
+pc5,xemacif_i,919,0.066
+pc5,tcpip_thr,91558,6.5792
+pc5,echod,1507,0.1083
+pc5,AEAD,2424,0.1742
+pc5,IDLE,1294892,93.0487
+pc5,Tmr Svc,60,0.0043
+pc5,NW_THRD,4,0.0003
+pc5,link_dete,265,0.019

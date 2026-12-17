@@ -1,0 +1,9 @@
+series,task,scheduled_us,percent
+pc0,xemacif_i,669,0.0172
+pc0,tcpip_thr,90896,2.3304
+pc0,echod,746,0.0191
+pc0,AEAD,400924,10.2789
+pc0,IDLE,3405983,87.3224
+pc0,Tmr Svc,178,0.0046
+pc0,NW_THRD,14,0.0004
+pc0,link_dete,1059,0.0272

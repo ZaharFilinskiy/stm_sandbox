@@ -1,0 +1,305 @@
+run,series,task,scheduled_us,percent
+ab,pc0,xemacif_i,1389,0.0931
+ab,pc0,tcpip_thr,1647,0.1104
+ab,pc0,echod,2863,0.192
+ab,pc0,AEAD,3740,0.2508
+ab,pc0,IDLE,1481300,99.3307
+ab,pc0,Tmr Svc,71,0.0048
+ab,pc0,NW_THRD,6,0.0004
+ab,pc0,link_dete,265,0.0178
+ab,pc1,xemacif_i,1381,0.09
+ab,pc1,tcpip_thr,91708,5.9757
+ab,pc1,echod,2855,0.186
+ab,pc1,AEAD,3650,0.2378
+ab,pc1,IDLE,1434764,93.4887
+ab,pc1,Tmr Svc,65,0.0042
+ab,pc1,NW_THRD,6,0.0004
+ab,pc1,link_dete,264,0.0172
+ab,pc2,xemacif_i,1401,0.0939
+ab,pc2,tcpip_thr,1700,0.114
+ab,pc2,echod,2853,0.1913
+ab,pc2,AEAD,3659,0.2453
+ab,pc2,IDLE,1481264,99.3153
+ab,pc2,Tmr Svc,64,0.0043
+ab,pc2,NW_THRD,6,0.0004
+ab,pc2,link_dete,529,0.0355
+ab,pc3,xemacif_i,1398,0.0937
+ab,pc3,tcpip_thr,1645,0.1103
+ab,pc3,echod,2862,0.1919
+ab,pc3,AEAD,3667,0.2459
+ab,pc3,IDLE,1481596,99.3351
+ab,pc3,Tmr Svc,74,0.005
+ab,pc3,NW_THRD,6,0.0004
+ab,pc3,link_dete,265,0.0178
+ab,pc4,xemacif_i,1399,0.0635
+ab,pc4,tcpip_thr,92483,4.1987
+ab,pc4,echod,2145,0.0974
+ab,pc4,AEAD,3657,0.166
+ab,pc4,IDLE,2102312,95.445
+ab,pc4,Tmr Svc,109,0.0049
+ab,pc4,NW_THRD,8,0.0004
+ab,pc4,link_dete,529,0.024
+ab,pc5,xemacif_i,1405,0.0909
+ab,pc5,tcpip_thr,91697,5.9357
+ab,pc5,echod,2855,0.1848
+ab,pc5,AEAD,3646,0.236
+ab,pc5,IDLE,1444633,93.5134
+ab,pc5,Tmr Svc,68,0.0044
+ab,pc5,NW_THRD,7,0.0005
+ab,pc5,link_dete,530,0.0343
+ascon,pc1,xemacif_i,672,0.0034
+ascon,pc1,tcpip_thr,632282,3.2424
+ascon,pc1,echod,761,0.0039
+ascon,pc1,AEAD,1032,0.0053
+ascon,pc1,IDLE,18859496,96.7135
+ascon,pc1,Tmr Svc,775,0.004
+ascon,pc1,NW_THRD,71,0.0004
+ascon,pc1,link_dete,5291,0.0271
+ascon,pc2,xemacif_i,1699,0.0172
+ascon,pc2,tcpip_thr,362378,3.6599
+ascon,pc2,echod,1928,0.0195
+ascon,pc2,AEAD,2493,0.0252
+ascon,pc2,IDLE,9529800,96.2469
+ascon,pc2,Tmr Svc,427,0.0043
+ascon,pc2,NW_THRD,39,0.0004
+ascon,pc2,link_dete,2644,0.0267
+ascon,pc3,xemacif_i,1388,0.0278
+ascon,pc3,tcpip_thr,181889,3.6487
+ascon,pc3,echod,1893,0.038
+ascon,pc3,AEAD,2454,0.0492
+ascon,pc3,IDLE,4795856,96.2049
+ascon,pc3,Tmr Svc,222,0.0045
+ascon,pc3,NW_THRD,21,0.0004
+ascon,pc3,link_dete,1320,0.0265
+ascon,pc4,xemacif_i,943,0.0476
+ascon,pc4,tcpip_thr,1098,0.0554
+ascon,pc4,echod,1906,0.0962
+ascon,pc4,AEAD,2427,0.1225
+ascon,pc4,IDLE,1974520,99.6466
+ascon,pc4,Tmr Svc,92,0.0046
+ascon,pc4,NW_THRD,8,0.0004
+ascon,pc4,link_dete,529,0.0267
+ascon,pc5,xemacif_i,919,0.066
+ascon,pc5,tcpip_thr,91558,6.5792
+ascon,pc5,echod,1507,0.1083
+ascon,pc5,AEAD,2424,0.1742
+ascon,pc5,IDLE,1294892,93.0487
+ascon,pc5,Tmr Svc,60,0.0043
+ascon,pc5,NW_THRD,4,0.0003
+ascon,pc5,link_dete,265,0.019
+ccm,pc0,xemacif_i,669,0.0172
+ccm,pc0,tcpip_thr,90896,2.3304
+ccm,pc0,echod,746,0.0191
+ccm,pc0,AEAD,400924,10.2789
+ccm,pc0,IDLE,3405983,87.3224
+ccm,pc0,Tmr Svc,178,0.0046
+ccm,pc0,NW_THRD,14,0.0004
+ccm,pc0,link_dete,1059,0.0272
+fastascon,pc1,xemacif_i,696,0.0036
+fastascon,pc1,tcpip_thr,1632,0.0084
+fastascon,pc1,echod,778,0.004
+fastascon,pc1,AEAD,1033,0.0053
+fastascon,pc1,IDLE,19490129,99.9471
+fastascon,pc1,Tmr Svc,807,0.0041
+fastascon,pc1,NW_THRD,72,0.0004
+fastascon,pc1,link_dete,5289,0.0271
+fastascon,pc2,xemacif_i,1743,0.0176
+fastascon,pc2,tcpip_thr,2571,0.026
+fastascon,pc2,echod,1970,0.0199
+fastascon,pc2,AEAD,2518,0.0254
+fastascon,pc2,IDLE,9889528,99.8796
+fastascon,pc2,Tmr Svc,432,0.0044
+fastascon,pc2,NW_THRD,39,0.0004
+fastascon,pc2,link_dete,2646,0.0267
+fastascon,pc3,xemacif_i,1438,0.029
+fastascon,pc3,tcpip_thr,1906,0.0385
+fastascon,pc3,echod,1957,0.0395
+fastascon,pc3,AEAD,2478,0.05
+fastascon,pc3,IDLE,4942159,99.8113
+fastascon,pc3,Tmr Svc,222,0.0045
+fastascon,pc3,NW_THRD,20,0.0004
+fastascon,pc3,link_dete,1324,0.0267
+fastascon,pc4,xemacif_i,984,0.0497
+fastascon,pc4,tcpip_thr,1236,0.0624
+fastascon,pc4,echod,1948,0.0983
+fastascon,pc4,AEAD,2464,0.1244
+fastascon,pc4,IDLE,1973852,99.6331
+fastascon,pc4,Tmr Svc,98,0.0049
+fastascon,pc4,NW_THRD,9,0.0005
+fastascon,pc4,link_dete,530,0.0268
+fastascon,pc5,xemacif_i,980,0.0989
+fastascon,pc5,tcpip_thr,1150,0.116
+fastascon,pc5,echod,1954,0.1972
+fastascon,pc5,AEAD,2464,0.2486
+fastascon,pc5,IDLE,984142,99.308
+fastascon,pc5,Tmr Svc,41,0.0041
+fastascon,pc5,NW_THRD,4,0.0004
+fastascon,pc5,link_dete,265,0.0267
+fastccm,pc0,xemacif_i,673,0.0173
+fastccm,pc0,tcpip_thr,941,0.0241
+fastccm,pc0,echod,758,0.0194
+fastccm,pc0,AEAD,401038,10.2818
+fastccm,pc0,IDLE,3495822,89.6254
+fastccm,pc0,Tmr Svc,178,0.0046
+fastccm,pc0,NW_THRD,14,0.0004
+fastccm,pc0,link_dete,1059,0.0272
+fasttimer,normal,echod,35361,0.1769
+fasttimer,normal,xemacif_i,16297,0.0815
+fasttimer,normal,deadline,95,0.0005
+fasttimer,normal,IDLE,19914711,99.6053
+fasttimer,normal,tcpip_thr,20922,0.1046
+fasttimer,normal,Tmr Svc,867,0.0043
+fasttimer,normal,NW_THRD,73,0.0004
+fasttimer,normal,link_dete,5293,0.0265
+fasttimer,loaded,deadline,94,0.0005
+fasttimer,loaded,IDLE,12184508,60.9106
+fasttimer,loaded,xemacif_i,16492,0.0824
+fasttimer,loaded,tcpip_thr,21194,0.1059
+fasttimer,loaded,echod,7775359,38.8692
+fasttimer,loaded,Tmr Svc,903,0.0045
+fasttimer,loaded,NW_THRD,74,0.0004
+fasttimer,loaded,link_dete,5297,0.0265
+fixedab,pc0,xemacif_i,1452,0.0768
+fixedab,pc0,tcpip_thr,2260,0.1195
+fixedab,pc0,echod,2487,0.1315
+fixedab,pc0,AEAD,3799,0.2008
+fixedab,pc0,IDLE,1881031,99.4387
+fixedab,pc0,Tmr Svc,84,0.0044
+fixedab,pc0,NW_THRD,6,0.0003
+fixedab,pc0,link_dete,529,0.028
+fixedab,pc1,xemacif_i,1444,0.0966
+fixedab,pc1,tcpip_thr,1789,0.1196
+fixedab,pc1,echod,2901,0.194
+fixedab,pc1,AEAD,3713,0.2483
+fixedab,pc1,IDLE,1485056,99.3008
+fixedab,pc1,Tmr Svc,74,0.0049
+fixedab,pc1,NW_THRD,6,0.0004
+fixedab,pc1,link_dete,530,0.0354
+fixedab,pc2,xemacif_i,1453,0.0971
+fixedab,pc2,tcpip_thr,1804,0.1206
+fixedab,pc2,echod,2921,0.1952
+fixedab,pc2,AEAD,3709,0.2479
+fixedab,pc2,IDLE,1485989,99.3164
+fixedab,pc2,Tmr Svc,70,0.0047
+fixedab,pc2,NW_THRD,6,0.0004
+fixedab,pc2,link_dete,265,0.0177
+fixedab,pc3,xemacif_i,1464,0.0657
+fixedab,pc3,tcpip_thr,2709,0.1216
+fixedab,pc3,echod,2118,0.0951
+fixedab,pc3,AEAD,3715,0.1668
+fixedab,pc3,IDLE,2216076,99.5098
+fixedab,pc3,Tmr Svc,107,0.0048
+fixedab,pc3,NW_THRD,10,0.0004
+fixedab,pc3,link_dete,794,0.0357
+fixedab,pc4,xemacif_i,1448,0.0971
+fixedab,pc4,tcpip_thr,1809,0.1213
+fixedab,pc4,echod,2906,0.1948
+fixedab,pc4,AEAD,3718,0.2492
+fixedab,pc4,IDLE,1481594,99.3147
+fixedab,pc4,Tmr Svc,71,0.0048
+fixedab,pc4,NW_THRD,6,0.0004
+fixedab,pc4,link_dete,265,0.0178
+fixedab,pc5,xemacif_i,1467,0.0982
+fixedab,pc5,tcpip_thr,1796,0.1202
+fixedab,pc5,echod,2905,0.1945
+fixedab,pc5,AEAD,3711,0.2484
+fixedab,pc5,IDLE,1483196,99.2978
+fixedab,pc5,Tmr Svc,75,0.005
+fixedab,pc5,NW_THRD,7,0.0005
+fixedab,pc5,link_dete,528,0.0353
+fixedascon,pc1,xemacif_i,718,0.0037
+fixedascon,pc1,tcpip_thr,1660,0.0085
+fixedascon,pc1,echod,780,0.004
+fixedascon,pc1,AEAD,1043,0.0053
+fixedascon,pc1,IDLE,19490061,99.9468
+fixedascon,pc1,Tmr Svc,806,0.0041
+fixedascon,pc1,NW_THRD,70,0.0004
+fixedascon,pc1,link_dete,5292,0.0271
+fixedascon,pc2,xemacif_i,1742,0.0176
+fixedascon,pc2,tcpip_thr,2561,0.0259
+fixedascon,pc2,echod,1967,0.0199
+fixedascon,pc2,AEAD,2533,0.0256
+fixedascon,pc2,IDLE,9889273,99.8794
+fixedascon,pc2,Tmr Svc,446,0.0045
+fixedascon,pc2,NW_THRD,39,0.0004
+fixedascon,pc2,link_dete,2648,0.0267
+fixedascon,pc3,xemacif_i,1403,0.0283
+fixedascon,pc3,tcpip_thr,1904,0.0385
+fixedascon,pc3,echod,1948,0.0393
+fixedascon,pc3,AEAD,2490,0.0503
+fixedascon,pc3,IDLE,4942089,99.8118
+fixedascon,pc3,Tmr Svc,229,0.0046
+fixedascon,pc3,NW_THRD,20,0.0004
+fixedascon,pc3,link_dete,1324,0.0267
+fixedascon,pc4,xemacif_i,975,0.0492
+fixedascon,pc4,tcpip_thr,1256,0.0634
+fixedascon,pc4,echod,1953,0.0986
+fixedascon,pc4,AEAD,2469,0.1246
+fixedascon,pc4,IDLE,1973804,99.6321
+fixedascon,pc4,Tmr Svc,99,0.005
+fixedascon,pc4,NW_THRD,8,0.0004
+fixedascon,pc4,link_dete,529,0.0267
+fixedascon,pc5,xemacif_i,980,0.0838
+fixedascon,pc5,tcpip_thr,1385,0.1184
+fixedascon,pc5,echod,1743,0.1491
+fixedascon,pc5,AEAD,2472,0.2114
+fixedascon,pc5,IDLE,1162496,99.4098
+fixedascon,pc5,Tmr Svc,50,0.0043
+fixedascon,pc5,NW_THRD,7,0.0006
+fixedascon,pc5,link_dete,265,0.0227
+fixedccm,pc0,xemacif_i,667,0.0171
+fixedccm,pc0,tcpip_thr,953,0.0244
+fixedccm,pc0,echod,768,0.0197
+fixedccm,pc0,AEAD,401031,10.2816
+fixedccm,pc0,IDLE,3495797,89.6251
+fixedccm,pc0,Tmr Svc,176,0.0045
+fixedccm,pc0,NW_THRD,14,0.0004
+fixedccm,pc0,link_dete,1059,0.0272
+fixedtimer,normal,echod,35302,0.1765
+fixedtimer,normal,xemacif_i,16184,0.0809
+fixedtimer,normal,deadline,89,0.0004
+fixedtimer,normal,IDLE,19918831,99.6061
+fixedtimer,normal,tcpip_thr,20908,0.1046
+fixedtimer,normal,Tmr Svc,914,0.0046
+fixedtimer,normal,NW_THRD,76,0.0004
+fixedtimer,normal,link_dete,5291,0.0265
+fixedtimer,loaded,deadline,96,0.0005
+fixedtimer,loaded,IDLE,12229841,61.1462
+fixedtimer,loaded,xemacif_i,16326,0.0816
+fixedtimer,loaded,tcpip_thr,21061,0.1053
+fixedtimer,loaded,echod,7727381,38.635
+fixedtimer,loaded,Tmr Svc,908,0.0045
+fixedtimer,loaded,NW_THRD,68,0.0003
+fixedtimer,loaded,link_dete,5298,0.0265
+hightimer,normal,echod,35345,0.1768
+hightimer,normal,deadline,89,0.0004
+hightimer,normal,xemacif_i,16331,0.0817
+hightimer,normal,IDLE,19911547,99.6053
+hightimer,normal,tcpip_thr,20864,0.1044
+hightimer,normal,Tmr Svc,896,0.0045
+hightimer,normal,NW_THRD,71,0.0004
+hightimer,normal,link_dete,5297,0.0265
+hightimer,loaded,deadline,98,0.0005
+hightimer,loaded,IDLE,12185496,60.9275
+hightimer,loaded,xemacif_i,16491,0.0825
+hightimer,loaded,tcpip_thr,21115,0.1056
+hightimer,loaded,echod,7770565,38.8528
+hightimer,loaded,Tmr Svc,872,0.0044
+hightimer,loaded,NW_THRD,70,0.0003
+hightimer,loaded,link_dete,5297,0.0265
+timer,normal,echod,33503,0.1676
+timer,normal,xemacif_i,14979,0.0749
+timer,normal,deadline,91,0.0005
+timer,normal,IDLE,19198105,96.0262
+timer,normal,tcpip_thr,739661,3.6997
+timer,normal,Tmr Svc,861,0.0043
+timer,normal,NW_THRD,70,0.0004
+timer,normal,link_dete,5291,0.0265
+timer,loaded,deadline,88,0.0004
+timer,loaded,IDLE,11716346,58.5817
+timer,loaded,xemacif_i,15224,0.0761
+timer,loaded,tcpip_thr,739739,3.6987
+timer,loaded,echod,7522573,37.6129
+timer,loaded,Tmr Svc,861,0.0043
+timer,loaded,NW_THRD,65,0.0003
+timer,loaded,link_dete,5108,0.0255

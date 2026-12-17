@@ -1,0 +1,17 @@
+phase,task,scheduled_us,percent
+normal,echod,35361,0.1769
+normal,xemacif_i,16297,0.0815
+normal,deadline,95,0.0005
+normal,IDLE,19914711,99.6053
+normal,tcpip_thr,20922,0.1046
+normal,Tmr Svc,867,0.0043
+normal,NW_THRD,73,0.0004
+normal,link_dete,5293,0.0265
+loaded,deadline,94,0.0005
+loaded,IDLE,12184508,60.9106
+loaded,xemacif_i,16492,0.0824
+loaded,tcpip_thr,21194,0.1059
+loaded,echod,7775359,38.8692
+loaded,Tmr Svc,903,0.0045
+loaded,NW_THRD,74,0.0004
+loaded,link_dete,5297,0.0265

@@ -1,0 +1,9 @@
+run,loaded,n,median_us,p95_us,max_us,over_1ms,max_abs_tick_drift_us
+fasttimer,False,40,2.0,3,3,0,3
+fasttimer,True,40,3.0,3920,3954,13,7
+fixedtimer,False,40,7.0,7,7,0,4
+fixedtimer,True,40,7.0,3505,3944,10,7
+hightimer,False,40,2.0,3,3,0,4
+hightimer,True,40,2.0,3,3,0,8
+timer,False,40,2.0,3,3,0,3
+timer,True,40,2.0,3876,3958,7,7

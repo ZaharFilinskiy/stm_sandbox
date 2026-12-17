@@ -1,0 +1,15 @@
+
+
+-----Zynq FreeRTOS + lwIP ------
+Start PHY autonegotiation 
+Waiting for PHY to complete autonegotiation.
+autonegotiation complete 
+link speed for phy address 1: 1000
+DHCP request success
+Board IP: 192.168.1.170
+Netmask : 255.255.255.0
+Gateway : 192.168.1.1
+FreeRTOS Zynq FC03
+
+READY FreeRTOS V9.0.0 tick=100 timer=333333343
+
