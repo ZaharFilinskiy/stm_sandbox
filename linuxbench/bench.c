@@ -19,6 +19,43 @@ static stamp now(void){
     CHECK(!clock_gettime(CLOCK_MONOTONIC,&t));
     return t.tv_sec*1000000000ULL+t.tv_nsec;
 }
+#ifdef PROFILE
+#include <sys/resource.h>
+// Sample thread clocks externally so blocked time isn't charged as CPU time.
+static pthread_t threads[3];
+static void *monitor(void *unused){
+    clockid_t clocks[3];
+    for(int i=0;i<3;i++) CHECK(!pthread_getcpuclockid(threads[i],&clocks[i]));
+    FILE *out=fopen("cpu.csv","w");
+    CHECK(out);
+    fprintf(out,"ns,cpu0_busy,cpu0_total,cpu1_busy,cpu1_total,server_ns,rx_ns,crypto_ns,voluntary,involuntary\n");
+    for(;;){
+        FILE *f=fopen("/proc/stat","r");
+        CHECK(f);
+        char line[512];
+        CHECK(fgets(line,sizeof line,f));
+        fprintf(out,"%llu",now());
+        for(int i=0;i<2;i++){
+            unsigned long long v[8],total=0;
+            CHECK(fgets(line,sizeof line,f));
+            CHECK(sscanf(line,"%*s %llu %llu %llu %llu %llu %llu %llu %llu",v,v+1,v+2,v+3,v+4,v+5,v+6,v+7)==8);
+            for(int k=0;k<8;k++) total+=v[k];
+            fprintf(out,",%llu,%llu",total-v[3]-v[4],total);
+        }
+        fclose(f);
+        for(int i=0;i<3;i++){
+            struct timespec t;
+            CHECK(!clock_gettime(clocks[i],&t));
+            fprintf(out,",%llu",t.tv_sec*1000000000ULL+t.tv_nsec);
+        }
+        struct rusage r;
+        CHECK(!getrusage(RUSAGE_SELF,&r));
+        fprintf(out,",%ld,%ld\n",r.ru_nvcsw,r.ru_nivcsw);
+        fflush(out);
+        usleep(100000);
+    }
+}
+#endif
 static unsigned char key[16];
 static struct in_addr local,peer;
 static int raw;
@@ -50,6 +87,11 @@ static void *capture(void *unused){
 }
 static void *worker(void *unused){
     unsigned char msg[MSG_MAX],pkt[FRAG_MAX][32],reassembled[MSG_MAX],plain[FRAME_MAX];
+#ifdef PROFILE
+    FILE *events=fopen("events.csv","w");
+    CHECK(events);
+    fprintf(events,"id,rx_ns,queued_ns,start_ns,sealed_ns,ready_ns,verified_ns,cpu_after_verify\n");
+#endif
     puts("id,tid,bytes,packets,copy_ns,queue_ns,aead_ns,prepare_ns,pre_radio_ns,drops,verified");
     for(unsigned id=1;id;id++){
         pthread_mutex_lock(&lock);
@@ -71,6 +113,11 @@ static void *worker(void *unused){
             pos+=pkt[i][6];
         }
         CHECK(pos==len && open_frame(key,reassembled,len,plain) && !memcmp(plain,j.frame,j.len));
+#ifdef PROFILE
+        stamp verified=now();
+        fprintf(events,"%u,%llu,%llu,%llu,%llu,%llu,%llu,%d\n",id,j.rx,j.queued,start,sealed,end,verified,sched_getcpu());
+        fflush(events);
+#endif
         printf("%u,%u,%u,%u,%llu,%llu,%llu,%llu,%llu,%u,1\n",id,j.tid,j.len,count,
           j.queued-j.rx,start-j.queued,sealed-start,end-sealed,end-j.rx,lost);
         fflush(stdout);
@@ -102,6 +149,11 @@ int main(int argc,char **argv){
     CHECK(!bind(fd,(void*)&addr,sizeof addr) && !listen(fd,4));
     pthread_t a,b;
     CHECK(!pthread_create(&a,NULL,capture,NULL) && !pthread_create(&b,NULL,worker,NULL));
+#ifdef PROFILE
+    threads[0]=pthread_self(); threads[1]=a; threads[2]=b;
+    pthread_t sampler;
+    CHECK(!pthread_create(&sampler,NULL,monitor,NULL));
+#endif
     for(;;){
         socklen_t len=sizeof addr;
         int client=accept(fd,(void*)&addr,&len);
