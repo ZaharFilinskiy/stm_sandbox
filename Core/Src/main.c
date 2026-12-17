@@ -13,7 +13,13 @@
 
 #include "main.h"
 #include "nrf_radio.h"
+#ifdef ETHERNET_CRYPTO
+#include "bridge.h"
+#define RADIO_STACK 1536
+#else
 #include "latency.h"
+#define RADIO_STACK 768
+#endif
 #include "app_cli.h"
 #include "camera_stream.h"
 #include "settings.h"
@@ -133,10 +139,13 @@ int main(void)
     /* Same priority: preemptive time slicing keeps both tasks progressing.
      * Only lwipProc owns the NO_SYS lwIP stack and Ethernet driver.
      * USART RX is armed inside uartProc after the scheduler has started. */
+#ifdef ETHERNET_CRYPTO
+    if (!bridge_init_checked()) Error_Handler();
+#endif
     TaskHandle_t uartTask;
     if (xTaskCreate(uartProc, "cli", 1024, NULL, 1, &uartTask) != pdPASS ||
         xTaskCreate(lwipProc, "lwip", 1536, NULL, 1, NULL) != pdPASS ||
-        xTaskCreate(radio_task, "radio", 768, uartTask, 1, NULL) != pdPASS)
+        xTaskCreate(radio_task, "radio", RADIO_STACK, uartTask, 1, NULL) != pdPASS)
         Error_Handler();
 
     vTaskStartScheduler();
@@ -695,17 +704,26 @@ static void lwipProc(void *pvParameters)
 
     camera_stream_init();
 
+#ifdef ETHERNET_CRYPTO
+    ec_stats.maccr=ETH->MACCR;
+    ec_stats.listener=modbus_start();
+#endif
     networkReady = 1;
 
     for (;;)
     {
+#if defined(ETHERNET_CRYPTO) && defined(SV_TRACE)
+        ec_trace_poll();
+#endif
         /* MX_LWIP_Process already calls sys_check_timeouts. */
         MX_LWIP_Process();
 
         camera_stream_poll();
 
         ++networkPolls;
+#ifndef ETHERNET_CRYPTO
         latency_load();
+#endif
 
         vTaskDelay(pdMS_TO_TICKS(1));
     }

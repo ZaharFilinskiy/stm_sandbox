@@ -31,13 +31,11 @@
 #include "lan8742.h"
 #include <string.h>
 
-/* Within 'USER CODE' section, code will be kept by default at each generation */
 /* USER CODE BEGIN 0 */
-
+#ifdef ETHERNET_CRYPTO
+#include "bridge.h"
+#endif
 /* USER CODE END 0 */
-
-/* Private define ------------------------------------------------------------*/
-
 /* Network interface name */
 #define IFNAME0 's'
 #define IFNAME1 't'
@@ -299,12 +297,14 @@ static struct pbuf * low_level_input(struct netif *netif)
 void ethernetif_input(struct netif *netif)
 {
   struct pbuf *p = NULL;
-
   do
   {
     p = low_level_input( netif );
     if (p != NULL)
     {
+#ifdef ETHERNET_CRYPTO
+      bridge_rx(netif, p);
+#endif
       if (netif->input( p, netif) != ERR_OK )
       {
         pbuf_free(p);

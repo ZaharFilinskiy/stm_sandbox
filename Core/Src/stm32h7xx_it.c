@@ -185,13 +185,17 @@ void DebugMon_Handler(void)
   */
 void SysTick_Handler(void)
 {
-  /* USER CODE BEGIN SysTick_IRQn 0 */
+  #ifdef SV_TRACE
+  sv_enter();
+  #endif
 
   /* USER CODE END SysTick_IRQn 0 */
   HAL_IncTick();
   if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
     xPortSysTickHandler();
-  /* USER CODE BEGIN SysTick_IRQn 1 */
+  #ifdef SV_TRACE
+  sv_exit();
+  #endif
 
   /* USER CODE END SysTick_IRQn 1 */
 }
