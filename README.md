@@ -145,3 +145,5 @@ NVIC reset и реальное планирование на MCU ими не э�
 ## Результаты экспериментов
 
 [Сравнение Bare Metal, FreeRTOS и Zephyr, таблицы измерений и подготовка рабочих деревьев](experiments/results/README.md)
+
+[Zynq-7020 — четыре сборки с программной заглушкой радиоканала и таймер Zephyr](ztrial/README.md)

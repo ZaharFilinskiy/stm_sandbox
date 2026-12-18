@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20.0)
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(ztrial)
+set(A ${CMAKE_CURRENT_SOURCE_DIR}/../../lwdep/src/individual/ASCON)
+target_include_directories(app PRIVATE ../Core/crypto ${A})
+target_sources(app PRIVATE main.c ../Core/crypto/protocol.c ${A}/ascon128.c ${A}/internal-ascon.c ${A}/aead-common.c ${A}/internal-ascon-arm-cm3.S)
