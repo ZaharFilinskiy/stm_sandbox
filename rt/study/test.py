@@ -27,7 +27,7 @@ control((60006 if high else 60001) if mode=='timer' else 60002)
 cases={'timer':[(4000,10.3,1)],'ascon':[(1,500,1),(40,500,1),(100,100,4),(100,50,4),(100,20,4),(100,10,4)],'ccm':[(40,100,1)],'ab':[(150,10,4)]*6}
 for k,(n,ms,w) in enumerate(cases[mode]):
  if mode=='ab':control(60004 if k in (1,2,5) else 60005)
- subprocess.run([sys.executable,'stm_linux/tools/ethernet_crypto/modbus_sender.py','burst','--host',ip,'--count',str(n),'--window',str(w),'--interval-ms',str(ms),'--csv',str(d/f'pc{k}.csv')],check=True,stdout=subprocess.DEVNULL)
+ subprocess.run([sys.executable,'tools/ethernet_crypto/modbus_sender.py','burst','--host',ip,'--count',str(n),'--window',str(w),'--interval-ms',str(ms),'--csv',str(d/f'pc{k}.csv')],check=True,stdout=subprocess.DEVNULL)
 time.sleep(.3)
 control(60003)
 control(60009)

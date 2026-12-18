@@ -25,6 +25,7 @@ plot.onmousemove=e=>{let r=rows[Math.floor((e.offsetX*1500/plot.clientWidth-60)*
 (root/'load.html').write_text(html.replace('DATA',json.dumps(data)),encoding='utf8')
 with zipfile.ZipFile(root/'zynq_freertos_results.zip','w',zipfile.ZIP_DEFLATED) as z:
  for p in root.rglob('*'):
+  if p.name=='session.h':continue
   if p.suffix in ('.csv','.md','.html','.py','.h','.ps1','.bin') or p.name=='study.c':
    z.write(p,p.relative_to(root))
  for name in ['load.tcl','load.ps1','create.tcl']:z.write(root.parent/name,'sdk/'+name)

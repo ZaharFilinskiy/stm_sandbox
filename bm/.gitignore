@@ -1,0 +1,7 @@
+/ws/
+*.elf
+session.h
+/main.c
+/study/kernel.c
+/study/port_fixed.c
+*.log

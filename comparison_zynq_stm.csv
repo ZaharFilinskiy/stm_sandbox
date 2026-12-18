@@ -1,0 +1,7 @@
+platform,configuration,ascon_median_us,rtt_median_us,rtt_p95_us,rtt_max_us,pre_radio_median_us
+STM32H755,BareMetal,111.8906,249.0,269.0,281.0,
+STM32H755,FreeRTOS,115.7344,765.5,1200.0,1266.0,
+STM32H755,Zephyr,103.4219,1250.5,2169.0,2330.0,
+Zynq-7020,Linux,11.361,501.0,641.0,5382.0,63.645
+Zynq-7020,FreeRTOS profiled,7.628,353.0,524,607,50.429
+Zynq-7020,Bare Metal,6.98,358.5,628.0,10766.0,19.079

@@ -1,3 +1,9 @@
+# Ethernet и AEAD на STM32H755 и Zynq-7020
+
+[Сравнение шести конфигураций](COMPARISON_RU.md) · [STM32](experiments/results/README.md) · [Linux](linuxbench/final/README.md) · [FreeRTOS на Zynq](rt/study/README.md) · [Bare Metal на Zynq](bm/README.md)
+
+Ветка latency/linux объединяет результаты стенда. Для Zynq использованы процессорные ядра ARM, радио ещё не подключено. Ниже сохранена исходная инструкция STM32.
+
 # STM32H755 CM7: FreeRTOS, Ethernet и UART CLI
 
 Прошивка Cortex-M7 для STM32H755ZITx с HAL, lwIP (`NO_SYS=1`), PHY LAN8742

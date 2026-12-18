@@ -1,0 +1,10 @@
+Zynq standalone lwIP raw
+Start PHY autonegotiation 
+Waiting for PHY to complete autonegotiation.
+autonegotiation complete 
+link speed for phy address 1: 1000
+Board IP: 192.168.1.170
+Netmask : 255.255.255.0
+Gateway : 192.168.1.1
+READY Bare Metal timer=333333343
+

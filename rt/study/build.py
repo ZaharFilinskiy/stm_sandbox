@@ -3,9 +3,9 @@ import secrets,subprocess
 s=Path('ws/experiment/src/main.c').read_text()
 s=s.replace('0x00, 0x0a, 0x35, 0x00, 0x01, 0x02','0x9e,0x79,0x81,0xf6,0x3e,0x8a').replace('netif_set_default(netif);','extern void install(struct netif*); install(netif); netif_set_default(netif);').replace('192, 168, 1, 10)','192, 168, 1, 170)').replace('192.168.1.10','192.168.1.170').replace('lwIP Socket Mode Echo server Demo Application','Zynq FreeRTOS + lwIP')
 Path('main.c').write_text(s)
-a='../lwdep/src/individual/ASCON/'
+a='../../lwdep/src/individual/ASCON/'
 b='ws/experiment_bsp/ps7_cortexa9_0/'
-p='../stm_linux/Core/crypto/'
+p='../Core/crypto/'
 kernel=Path(b+'libsrc/freertos10_xilinx_v1_2/src/tasks.c').read_text()
 kernel=kernel.replace('traceTASK_SWITCHED_IN();','extern void record_task(const char *); record_task(pxCurrentTCB->pcTaskName);').replace('xTickCount = xConstTickCount;', 'xTickCount = xConstTickCount; extern void on_tick(unsigned); on_tick(xConstTickCount);')
 Path('study/kernel.c').write_text(kernel)
@@ -19,7 +19,7 @@ if fixed:
   port=port.replace(before,after)
  Path('study/port_fixed.c').write_text(port)
 for mode in ['ascon','ccm']:
- c='../cfdep/src/'
+ c='../../cfdep/src/'
  src=([a+x for x in ['ascon128.c','internal-ascon.c','internal-ascon-arm-cm3.S','aead-common.c']] if mode=='ascon' else ['-DCCM_BENCH','-I'+c,'-I'+c+'ext']+[c+x+'.c' for x in 'aes ccm cbcmac modes blockwise gf128'.split()])
  Path('session.h').write_text('static const unsigned char key[]={'+','.join(map(str,secrets.token_bytes(16)))+'};')
  try:
